@@ -2,8 +2,32 @@ import express from 'express';
 import { body, validationResult } from 'express-validator';
 import prisma from '../config/prisma.js';
 import { protect } from '../middleware/auth.js';
+import upload from '../middleware/upload.js';
 
 const router = express.Router();
+
+// @route   POST /api/recipes/upload
+// @desc    Upload recipe image
+// @access  Private
+router.post('/upload', protect, upload.single('image'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'Please upload an image file' });
+    }
+
+    // Return the URL path to access the uploaded image
+    const imageUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
+
+    res.json({
+      message: 'Image uploaded successfully',
+      imageUrl: imageUrl,
+      filename: req.file.filename
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
 
 // @route   GET /api/recipes
 // @desc    Get all recipes
@@ -14,11 +38,11 @@ router.get('/', async (req, res) => {
 
     const where = {};
 
-    // Text search
+    // Text search (SQLite doesn't support case-insensitive mode)
     if (search) {
       where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search } },
+        { description: { contains: search } },
       ];
     }
 
@@ -59,6 +83,7 @@ router.get('/', async (req, res) => {
       ...recipe,
       ingredients: JSON.parse(recipe.ingredients),
       instructions: JSON.parse(recipe.instructions),
+      tags: JSON.parse(recipe.tags || '[]'),
     }));
 
     res.json({
@@ -67,6 +92,82 @@ router.get('/', async (req, res) => {
       currentPage: parseInt(page),
       totalRecipes: count,
     });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// @route   GET /api/recipes/saved/me
+// @desc    Get all saved recipes for the current user
+// @access  Private
+router.get('/saved/me', protect, async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      include: {
+        savedRecipes: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                username: true,
+                name: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Parse JSON fields
+    const parsedRecipes = user.savedRecipes.map(recipe => ({
+      ...recipe,
+      ingredients: JSON.parse(recipe.ingredients),
+      instructions: JSON.parse(recipe.instructions),
+      tags: JSON.parse(recipe.tags || '[]'),
+    }));
+
+    res.json(parsedRecipes);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// @route   GET /api/recipes/user/:userId
+// @desc    Get all recipes by a specific user
+// @access  Public
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const recipes = await prisma.recipe.findMany({
+      where: { userId: req.params.userId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    // Parse JSON fields
+    const parsedRecipes = recipes.map(recipe => ({
+      ...recipe,
+      ingredients: JSON.parse(recipe.ingredients),
+      instructions: JSON.parse(recipe.instructions),
+      tags: JSON.parse(recipe.tags || '[]'),
+    }));
+
+    res.json(parsedRecipes);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error', error: error.message });
@@ -101,6 +202,7 @@ router.get('/:id', async (req, res) => {
       ...recipe,
       ingredients: JSON.parse(recipe.ingredients),
       instructions: JSON.parse(recipe.instructions),
+      tags: JSON.parse(recipe.tags || '[]'),
     };
 
     res.json(parsedRecipe);
@@ -143,6 +245,7 @@ router.post(
       servings,
       category,
       difficulty,
+      tags,
     } = req.body;
 
     try {
@@ -158,6 +261,7 @@ router.post(
           servings,
           category,
           difficulty,
+          tags: JSON.stringify(tags || []),
           userId: req.user.id,
         },
         include: {
@@ -176,6 +280,7 @@ router.post(
         ...recipe,
         ingredients: JSON.parse(recipe.ingredients),
         instructions: JSON.parse(recipe.instructions),
+        tags: JSON.parse(recipe.tags || '[]'),
       };
 
       res.status(201).json(parsedRecipe);
@@ -201,6 +306,7 @@ router.put('/:id', protect, async (req, res) => {
     servings,
     category,
     difficulty,
+    tags,
   } = req.body;
 
   try {
@@ -228,6 +334,7 @@ router.put('/:id', protect, async (req, res) => {
     if (servings !== undefined) updateData.servings = servings;
     if (category) updateData.category = category;
     if (difficulty) updateData.difficulty = difficulty;
+    if (tags) updateData.tags = JSON.stringify(tags);
 
     recipe = await prisma.recipe.update({
       where: { id: req.params.id },
@@ -248,6 +355,7 @@ router.put('/:id', protect, async (req, res) => {
       ...recipe,
       ingredients: JSON.parse(recipe.ingredients),
       instructions: JSON.parse(recipe.instructions),
+      tags: JSON.parse(recipe.tags || '[]'),
     };
 
     res.json(parsedRecipe);
@@ -286,33 +394,74 @@ router.delete('/:id', protect, async (req, res) => {
   }
 });
 
-// @route   GET /api/recipes/user/:userId
-// @desc    Get all recipes by a specific user
-// @access  Public
-router.get('/user/:userId', async (req, res) => {
+// @route   POST /api/recipes/:id/save
+// @desc    Save a recipe to user's saved recipes
+// @access  Private
+router.post('/:id/save', protect, async (req, res) => {
   try {
-    const recipes = await prisma.recipe.findMany({
-      where: { userId: req.params.userId },
-      include: {
-        user: {
-          select: {
-            id: true,
-            username: true,
-            name: true,
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
+    const recipe = await prisma.recipe.findUnique({
+      where: { id: req.params.id },
     });
 
-    // Parse JSON fields
-    const parsedRecipes = recipes.map(recipe => ({
-      ...recipe,
-      ingredients: JSON.parse(recipe.ingredients),
-      instructions: JSON.parse(recipe.instructions),
-    }));
+    if (!recipe) {
+      return res.status(404).json({ message: 'Recipe not found' });
+    }
 
-    res.json(parsedRecipes);
+    // Check if already saved
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      include: {
+        savedRecipes: {
+          where: { id: req.params.id },
+        },
+      },
+    });
+
+    if (user.savedRecipes.length > 0) {
+      return res.status(400).json({ message: 'Recipe already saved' });
+    }
+
+    // Add recipe to savedRecipes
+    await prisma.user.update({
+      where: { id: req.user.id },
+      data: {
+        savedRecipes: {
+          connect: { id: req.params.id },
+        },
+      },
+    });
+
+    res.json({ message: 'Recipe saved successfully' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// @route   DELETE /api/recipes/:id/save
+// @desc    Remove a recipe from user's saved recipes
+// @access  Private
+router.delete('/:id/save', protect, async (req, res) => {
+  try {
+    const recipe = await prisma.recipe.findUnique({
+      where: { id: req.params.id },
+    });
+
+    if (!recipe) {
+      return res.status(404).json({ message: 'Recipe not found' });
+    }
+
+    // Remove recipe from savedRecipes
+    await prisma.user.update({
+      where: { id: req.user.id },
+      data: {
+        savedRecipes: {
+          disconnect: { id: req.params.id },
+        },
+      },
+    });
+
+    res.json({ message: 'Recipe removed from saved recipes' });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error', error: error.message });

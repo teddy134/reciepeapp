@@ -115,4 +115,51 @@ export const recipeAPI = {
     const response = await fetch(`${API_URL}/recipes/user/${userId}`);
     return handleResponse(response);
   },
+
+  saveRecipe: async (id) => {
+    const token = getAuthToken();
+    const response = await fetch(`${API_URL}/recipes/${id}/save`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    return handleResponse(response);
+  },
+
+  unsaveRecipe: async (id) => {
+    const token = getAuthToken();
+    const response = await fetch(`${API_URL}/recipes/${id}/save`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    return handleResponse(response);
+  },
+
+  getSavedRecipes: async () => {
+    const token = getAuthToken();
+    const response = await fetch(`${API_URL}/recipes/saved/me`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    return handleResponse(response);
+  },
+
+  uploadImage: async (file) => {
+    const token = getAuthToken();
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const response = await fetch(`${API_URL}/recipes/upload`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+      body: formData,
+    });
+    return handleResponse(response);
+  },
 };

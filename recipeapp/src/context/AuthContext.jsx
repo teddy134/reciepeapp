@@ -40,7 +40,9 @@ export const AuthProvider = ({ children }) => {
       setError(null);
       const data = await authAPI.login(credentials);
       localStorage.setItem('token', data.token);
-      setUser(data.user);
+      // Backend returns user data at top level, not nested under 'user'
+      const { token, ...user } = data;
+      setUser(user);
       return { success: true };
     } catch (err) {
       setError(err.message);
@@ -53,7 +55,9 @@ export const AuthProvider = ({ children }) => {
       setError(null);
       const data = await authAPI.register(userData);
       localStorage.setItem('token', data.token);
-      setUser(data.user);
+      // Backend returns user data at top level, not nested under 'user'
+      const { token, ...user } = data;
+      setUser(user);
       return { success: true };
     } catch (err) {
       setError(err.message);

@@ -1,3 +1,9 @@
+.recipe-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
 .recipe-card {
   background: white;
   border-radius: 12px;
