@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witan Studio — The Council of Knowledge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --espresso: #2A1E12;
+    --espresso-light: #352515;
+    --espresso-mid: #3E2C1A;
+    --espresso-deep: #1E1509;
+    --powder: #8BBDD9;
+    --powder-light: #B3D4E8;
+    --powder-dark: #6A9DB8;
+    --emerald: #1DB954;
+    --parchment: #F5F0E8;
+    --sand: #B8A88A;
+    --taupe: #8C7B6B;
+    --amber: #C4862D;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--espresso);
+    color: var(--parchment);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 1.25rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(139, 189, 217, 0.08);
+    background: rgba(42, 30, 18, 0.85);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    color: var(--parchment);
+    text-decoration: none;
+  }
+
+  .nav-logo span {
+    color: var(--powder);
+  }
+
+  .nav-cta {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--powder);
+    border: 1px solid rgba(139, 189, 217, 0.35);
+    padding: 0.55rem 1.25rem;
+    border-radius: 2px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .nav-cta:hover {
+    background: rgba(139, 189, 217, 0.08);
+    border-color: var(--powder);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8rem 3rem 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Subtle grain texture */
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  /* Radial glow behind council */
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 189, 217, 0.06) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 860px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--powder);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+    color: var(--parchment);
+    margin-bottom: 0.4rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.35s forwards;
+  }
+
+  .hero-headline-accent {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+    color: var(--powder);
+    display: block;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.45s forwards;
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: var(--sand);
+    max-width: 560px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-cta-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.75s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--espresso);
+    background: var(--powder);
+    padding: 0.85rem 2.25rem;
+    border-radius: 2px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--powder-light);
+    transform: translateY(-1px);
+  }
+
+  .hero-note {
+    font-size: 0.78rem;
+    color: var(--taupe);
+    letter-spacing: 0.05em;
+  }
+
+  /* COUNCIL VISUAL */
+  .council-visual {
+    position: relative;
+    width: 340px;
+    height: 340px;
+    margin: 4rem auto 2rem;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 1s forwards;
+  }
+
+  .council-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 189, 217, 0.12);
+  }
+
+  .council-ring-2 {
+    inset: 30px;
+    border-color: rgba(139, 189, 217, 0.07);
+  }
+
+  /* Human — the director — at centre */
+  .council-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 1.5px solid var(--powder);
+    background: rgba(139, 189, 217, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .council-center-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.52rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--powder);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .council-center-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--powder);
+    margin-bottom: 3px;
+  }
+
+  /* Agent nodes */
+  .agent-node {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .agent-shape {
+    background: var(--espresso-mid);
+    border: 1px solid rgba(139, 189, 217, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.3s ease;
+  }
+
+  .agent-node:hover .agent-shape {
+    border-color: rgba(139, 189, 217, 0.6);
+  }
+
+  .agent-shape-circle { border-radius: 50%; width: 44px; height: 44px; }
+  .agent-shape-diamond {
+    width: 40px;
+    height: 40px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+  .agent-shape-square { border-radius: 3px; width: 42px; height: 42px; }
+  .agent-shape-triangle {
+    width: 0; height: 0;
+    background: transparent;
+    border: none;
+    border-left: 22px solid transparent;
+    border-right: 22px solid transparent;
+    border-bottom: 38px solid rgba(62, 44, 26, 0.9);
+    position: relative;
+  }
+  .agent-shape-triangle::after {
+    content: '';
+    position: absolute;
+    width: 0; height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-bottom: 35px solid transparent;
+    top: 4px;
+    left: -20px;
+    border-bottom-color: transparent;
+  }
+  .agent-shape-hex {
+    width: 44px;
+    height: 44px;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+
+  .agent-geo {
+    font-size: 1.1rem;
+    color: rgba(139, 189, 217, 0.6);
+    line-height: 1;
+  }
+
+  .agent-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Connector lines */
+  .council-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Rotating outer ring detail */
+  .council-rotate {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px dashed rgba(139, 189, 217, 0.06);
+    animation: spin 40s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Pulse on center */
+  .council-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 189, 217, 0.3);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+    50% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+  }
+
+  /* PROBLEM SECTION */
+  .section {
+    padding: 7rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--powder);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 3rem;
+    background: rgba(139, 189, 217, 0.3);
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .problem-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--parchment);
+    margin-bottom: 1.5rem;
+  }
+
+  .problem-body {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--sand);
+    line-height: 1.8;
+    margin-bottom: 1rem;
+  }
+
+  .problem-statements {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .problem-statement {
+    padding: 1.5rem;
+    border: 1px solid rgba(139, 189, 217, 0.1);
+    border-radius: 2px;
+    background: rgba(53, 37, 21, 0.4);
+    position: relative;
+  }
+
+  .problem-statement::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(139, 189, 217, 0.2);
+    border-radius: 2px 0 0 2px;
+  }
+
+  .problem-statement p {
+    font-size: 0.92rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--sand);
+    line-height: 1.65;
+  }
+
+  /* MECHANIC SECTION */
+  .mechanic-section {
+    background: var(--espresso-deep);
+    border-top: 1px solid rgba(139, 189, 217, 0.08);
+    border-bottom: 1px solid rgba(139, 189, 217, 0.08);
+  }
+
+  .mechanic-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 7rem 3rem;
+  }
+
+  .mechanic-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--parchment);
+    max-width: 640px;
+    margin-bottom: 5rem;
+  }
+
+  .mechanic-headline em {
+    font-style: normal;
+    color: var(--powder);
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid rgba(139, 189, 217, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .step {
+    padding: 2rem 1.75rem;
+    border-right: 1px solid rgba(139, 189, 217, 0.1);
+    position: relative;
+    transition: background 0.3s ease;
+  }
+
+  .step:last-child { border-right: none; }
+
+  .step:hover {
+    background: rgba(139, 189, 217, 0.03);
+  }
+
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: rgba(139, 189, 217, 0.1);
+    line-height: 1;
+    margin-bottom: 1rem;
+    letter-spacing: -0.04em;
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--parchment);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .step-body {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--sand);
+    line-height: 1.65;
+  }
+
+  .step-icon {
+    position: absolute;
+    top: 2rem;
+    right: 1.75rem;
+    font-size: 1.2rem;
+    color: rgba(139, 189, 217, 0.25);
+  }
+
+  /* UI HINT */
+  .ui-hint {
+    margin-top: 4rem;
+    border: 1px solid rgba(139, 189, 217, 0.1);
+    border-radius: 4px;
+    background: rgba(42, 30, 18, 0.8);
+    overflow: hidden;
+  }
+
+  .ui-hint-bar {
+    height: 2.5rem;
+    background: var(--espresso-mid);
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(139, 189, 217, 0.08);
+  }
+
+  .ui-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(139, 189, 217, 0.15);
+  }
+
+  .ui-hint-title {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--taupe);
+    text-transform: uppercase;
+    margin-left: 0.5rem;
+  }
+
+  .ui-hint-body {
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 1.5rem;
+    min-height: 180px;
+  }
+
+  .ui-sidebar {
+    border-right: 1px solid rgba(139, 189, 217, 0.08);
+    padding-right: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ui-nav-item {
+    padding: 0.5rem 0.75rem;
+    border-radius: 2px;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--taupe);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .ui-nav-item.active {
+    background: rgba(139, 189, 217, 0.08);
+    color: var(--powder);
+  }
+
+  .ui-nav-geo {
+    font-size: 0.7rem;
+    opacity: 0.7;
+  }
+
+  .ui-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ui-agent-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ui-agent-chip {
+    padding: 0.3rem 0.75rem;
+    border-radius: 1px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid rgba(139, 189, 217, 0.2);
+    color: var(--sand);
+    white-space: nowrap;
+  }
+
+  .ui-agent-chip.active {
+    border-color: var(--emerald);
+    color: var(--emerald);
+    background: rgba(29, 185, 84, 0.05);
+  }
+
+  .ui-progress-bar {
+    flex: 1;
+    height: 2px;
+    background: rgba(139, 189, 217, 0.08);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .ui-progress-fill {
+    height: 100%;
+    background: var(--powder);
+    border-radius: 1px;
+    transition: width 1s ease;
+  }
+
+  .ui-status-text {
+    font-size: 0.68rem;
+    color: var(--taupe);
+    white-space: nowrap;
+    font-style: italic;
+  }
+
+  /* PROOF SECTION */
+  .proof-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 7rem 3rem;
+  }
+
+  .proof-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--parchment);
+    max-width: 640px;
+    margin-bottom: 4rem;
+  }
+
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(139, 189, 217, 0.08);
+    border: 1px solid rgba(139, 189, 217, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .proof-card {
+    padding: 2.5rem 2rem;
+    background: var(--espresso);
+    transition: background 0.3s ease;
+  }
+
+  .proof-card:hover {
+    background: var(--espresso-light);
+  }
+
+  .proof-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(139, 189, 217, 0.2);
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    color: var(--powder);
+  }
+
+  .proof-icon-circle { border-radius: 50%; }
+  .proof-icon-diamond { transform: rotate(45deg); border-radius: 2px; }
+  .proof-icon-hex {
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    border: none;
+    background: rgba(139, 189, 217, 0.08);
+  }
+
+  .proof-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--parchment);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .proof-body {
+    font-size: 0.87rem;
+    font-weight: 300;
+    color: var(--sand);
+    line-height: 1.7;
+  }
+
+  .proof-footnote {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--powder);
+    margin-top: 1rem;
+    text-transform: uppercase;
+  }
+
+  /* QUOTE */
+  .quote-section {
+    background: rgba(53, 37, 21, 0.4);
+    border-top: 1px solid rgba(139, 189, 217, 0.08);
+    border-bottom: 1px solid rgba(139, 189, 217, 0.08);
+    padding: 6rem 3rem;
+    text-align: center;
+  }
+
+  .quote-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    color: var(--parchment);
+    max-width: 700px;
+    margin: 0 auto 1.5rem;
+  }
+
+  .quote-attr {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--taupe);
+  }
+
+  /* WAITLIST SECTION */
+  .waitlist-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8rem 3rem;
+    text-align: center;
+  }
+
+  .waitlist-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--powder);
+    margin-bottom: 1.5rem;
+  }
+
+  .waitlist-headline {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--parchment);
+    margin-bottom: 1.25rem;
+  }
+
+  .waitlist-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--sand);
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  .waitlist-form {
+    display: flex;
+    gap: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    border: 1px solid rgba(139, 189, 217, 0.2);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+
+  .waitlist-form:focus-within {
+    border-color: rgba(139, 189, 217, 0.5);
+  }
+
+  .waitlist-input {
+    flex: 1;
+    background: rgba(53, 37, 21, 0.5);
+    border: none;
+    outline: none;
+    padding: 0.9rem 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--parchment);
+    min-width: 0;
+  }
+
+  .waitlist-input::placeholder {
+    color: var(--taupe);
+  }
+
+  .waitlist-submit {
+    background: var(--powder);
+    border: none;
+    padding: 0.9rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--espresso);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+  }
+
+  .waitlist-submit:hover {
+    background: var(--powder-light);
+  }
+
+  .waitlist-note {
+    font-size: 0.75rem;
+    color: var(--taupe);
+    margin-top: 1.25rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* SUCCESS STATE */
+  .waitlist-success {
+    display: none;
+    padding: 1.5rem;
+    border: 1px solid rgba(29, 185, 84, 0.25);
+    border-radius: 2px;
+    background: rgba(29, 185, 84, 0.05);
+    text-align: center;
+  }
+
+  .waitlist-success p {
+    font-size: 0.9rem;
+    color: var(--emerald);
+    font-weight: 300;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid rgba(139, 189, 217, 0.08);
+    padding: 2.5rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    color: var(--taupe);
+  }
+
+  .footer-logo span { color: var(--powder); }
+
+  .footer-note {
+    font-size: 0.75rem;
+    color: var(--taupe);
+    letter-spacing: 0.05em;
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, rgba(139, 189, 217, 0.2), transparent);
+    margin: 0 auto;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 4rem; }
+    .section { padding: 5rem 1.5rem; }
+    .problem-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .mechanic-inner { padding: 5rem 1.5rem; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+    .proof-grid { grid-template-columns: 1fr; }
+    .proof-section { padding: 5rem 1.5rem; }
+    .waitlist-section { padding: 5rem 1.5rem; }
+    .ui-hint-body { grid-template-columns: 1fr; }
+    .ui-sidebar { border-right: none; border-bottom: 1px solid rgba(139, 189, 217, 0.08); padding-right: 0; padding-bottom: 1rem; }
+    .council-visual { width: 260px; height: 260px; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">WITAN<span>.</span></a>
+  <button class="nav-cta" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Request Access</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-glow"></div>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Witan Studio — Closed Beta</p>
+    <h1 class="hero-headline">You're still the<br>creative director.</h1>
+    <span class="hero-headline-accent">We've given you a council.</span>
+    <p class="hero-sub">A multi-agent strategy platform built for boutique agencies and senior strategists who refuse to trade quality for speed.</p>
+
+    <!-- Council Visual -->
+    <div class="council-visual">
+      <div class="council-rotate"></div>
+      <div class="council-ring"></div>
+      <div class="council-ring council-ring-2"></div>
+
+      <!-- Connector SVG -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 340 340">
+        <line x1="170" y1="170" x2="170" y2="52" stroke="rgba(139,189,217,0.12)" stroke-width="1" stroke-dasharray="3,4"/>
+        <line x1="170" y1="170" x2="288" y2="170" stroke="rgba(139,189,217,0.10)" stroke-width="1" stroke-dasharray="3,4"/>
+        <line x1="170" y1="170" x2="170" y2="288" stroke="rgba(139,189,217,0.08)" stroke-width="1" stroke-dasharray="3,4"/>
+        <line x1="170" y1="170" x2="52" y2="170" stroke="rgba(139,189,217,0.10)" stroke-width="1" stroke-dasharray="3,4"/>
+        <line x1="170" y1="170" x2="100" y2="90" stroke="rgba(139,189,217,0.07)" stroke-width="1" stroke-dasharray="3,4"/>
+      </svg>
+
+      <!-- Centre: the human director -->
+      <div class="council-center">
+        <div class="council-center-icon"></div>
+        <span class="council-center-label">Creative<br>Director</span>
+      </div>
+      <div class="council-pulse"></div>
+
+      <!-- Agent: Research — top -->
+      <div class="agent-node" style="top:8px;left:50%;transform:translateX(-50%);">
+        <div class="agent-shape agent-shape-circle"><span class="agent-geo">○</span></div>
+        <span class="agent-name">Research</span>
+      </div>
+
+      <!-- Agent: Strategy — right -->
+      <div class="agent-node" style="top:50%;right:8px;transform:translateY(-50%);">
+        <div class="agent-shape agent-shape-square"><span class="agent-geo">□</span></div>
+        <span class="agent-name">Strategy</span>
+      </div>
+
+      <!-- Agent: Knowledge — bottom -->
+      <div class="agent-node" style="bottom:8px;left:50%;transform:translateX(-50%);">
+        <div class="agent-shape agent-shape-hex"><span class="agent-geo">⬡</span></div>
+        <span class="agent-name">Knowledge</span>
+      </div>
+
+      <!-- Agent: Critique — left -->
+      <div class="agent-node" style="top:50%;left:8px;transform:translateY(-50%);">
+        <div class="agent-shape agent-shape-diamond"><span class="agent-geo" style="transform:rotate(-45deg);display:block;">◇</span></div>
+        <span class="agent-name">Critique</span>
+      </div>
+
+      <!-- Agent: Workflow — top-left -->
+      <div class="agent-node" style="top:62px;left:62px;">
+        <div class="agent-shape agent-shape-square" style="width:36px;height:36px;border-radius:2px;"><span class="agent-geo" style="font-size:0.85rem;">△</span></div>
+        <span class="agent-name">Workflow</span>
+      </div>
+    </div>
+
+    <div class="hero-cta-group">
+      <button class="btn-primary" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Join the Waitlist</button>
+      <span class="hero-note">Closed beta · Limited places</span>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PROBLEM -->
+<section class="section">
+  <div class="section-label">The problem</div>
+  <div class="problem-grid">
+    <div>
+      <h2 class="problem-headline reveal">Every AI tool you've tried made you feel like a passenger.</h2>
+      <p class="problem-body reveal">The output arrives. You approve or you don't. The thinking — the process, the tension, the judgement — happened somewhere you couldn't see and couldn't shape.</p>
+      <p class="problem-body reveal">That's not how good strategy is built.</p>
+    </div>
+    <div class="problem-statements">
+      <div class="problem-statement reveal">
+        <p>"The output is fine for junior work. But anything I'd actually put my name on — I end up rewriting it from scratch."</p>
+      </div>
+      <div class="problem-statement reveal">
+        <p>"I don't need it to be faster. I need it to be right. Generic AI strategy is worse than no strategy — it gives the client false confidence."</p>
+      </div>
+      <div class="problem-statement reveal">
+        <p>"It treats every brief like a new brief. There's no memory of what we've learned about this client, what's worked, what hasn't."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MECHANIC -->
+<div class="mechanic-section">
+  <div class="mechanic-inner">
+    <div class="section-label">How it works</div>
+    <h2 class="mechanic-headline reveal">The human convenes.<br>The agents advise.<br><em>You decide.</em></h2>
+
+    <div class="steps-grid reveal">
+      <div class="step">
+        <div class="step-num">01</div>
+        <span class="step-icon">○</span>
+        <div class="step-title">Brief the council</div>
+        <p class="step-body">Set the problem. Attach client context. The agents read what you know — then ask what they need to know before they begin.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <span class="step-icon">◇</span>
+        <div class="step-title">Agents deliberate</div>
+        <p class="step-body">Research, Strategy, and Critique run in parallel — each with injected knowledge frameworks, each visible, each auditable.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <span class="step-icon">□</span>
+        <div class="step-title">Critique surfaces tension</div>
+        <p class="step-body">A dedicated Critique Agent challenges the output before you see it. Risk flags, logical gaps, protocol drift — surfaced, not buried.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <span class="step-icon">△</span>
+        <div class="step-title">You direct the final call</div>
+        <p class="step-body">Override, refine, or approve. Your decisions are recorded, explained, and remembered — shaping every session that follows.</p>
+      </div>
+    </div>
+
+    <!-- Abstract UI hint -->
+    <div class="ui-hint reveal">
+      <div class="ui-hint-bar">
+        <div class="ui-dot"></div>
+        <div class="ui-dot"></div>
+        <div class="ui-dot"></div>
+        <span class="ui-hint-title">Witan Studio — Strategy Session</span>
+      </div>
+      <div class="ui-hint-body">
+        <div class="ui-sidebar">
+          <div class="ui-nav-item"><span class="ui-nav-geo">○</span> Research</div>
+          <div class="ui-nav-item active"><span class="ui-nav-geo">□</span> Strategy</div>
+          <div class="ui-nav-item"><span class="ui-nav-geo">⬡</span> Knowledge</div>
+          <div class="ui-nav-item"><span class="ui-nav-geo">△</span> Workflow</div>
+        </div>
+        <div class="ui-main">
+          <div class="ui-agent-row">
+            <div class="ui-agent-chip">Media Strategist</div>
+            <div class="ui-progress-bar"><div class="ui-progress-fill" id="p1" style="width:100%"></div></div>
+            <div class="ui-status-text">Complete</div>
+          </div>
+          <div class="ui-agent-row">
+            <div class="ui-agent-chip">Creative Strategist</div>
+            <div class="ui-progress-bar"><div class="ui-progress-fill" id="p2" style="width:100%"></div></div>
+            <div class="ui-status-text">Complete</div>
+          </div>
+          <div class="ui-agent-row">
+            <div class="ui-agent-chip active">Critique Agent</div>
+            <div class="ui-progress-bar"><div class="ui-progress-fill" id="p3" style="width:65%"></div></div>
+            <div class="ui-status-text">Auditing…</div>
+          </div>
+          <div class="ui-agent-row" style="opacity:0.35;">
+            <div class="ui-agent-chip">Director Review</div>
+            <div class="ui-progress-bar"><div class="ui-progress-fill" style="width:0%"></div></div>
+            <div class="ui-status-text">Awaiting</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROOF -->
+<section class="proof-section">
+  <div class="section-label">What makes it different</div>
+  <h2 class="proof-headline reveal">Built on the premise that speed is worthless without rigour.</h2>
+
+  <div class="proof-grid reveal">
+    <div class="proof-card">
+      <div class="proof-icon proof-icon-circle">○</div>
+      <div class="proof-title">Protocol Engine</div>
+      <p class="proof-body">Every agent reasons against injected frameworks — Binet & Field, Sharp, Ries & Trout, Berger, Holt. Not as suggestions. As physics.</p>
+      <p class="proof-footnote">20+ strategic frameworks</p>
+    </div>
+    <div class="proof-card">
+      <div class="proof-icon proof-icon-diamond" style="width:36px;height:36px;">◇</div>
+      <div class="proof-title">Institutional Memory</div>
+      <p class="proof-body">The studio learns how you work, what your clients need, what you've overridden and why. Every session makes the next one sharper.</p>
+      <p class="proof-footnote">Cross-session, client-scoped</p>
+    </div>
+    <div class="proof-card">
+      <div class="proof-icon proof-icon-hex">△</div>
+      <div class="proof-title">Cognition Audit</div>
+      <p class="proof-body">Your overrides are recorded as strategic intelligence — not lost. The system understands the difference between a tactical adjustment and a fundamental disagreement.</p>
+      <p class="proof-footnote">Human direction as memory</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-section">
+  <p class="quote-text reveal">"One automates the work.<br>The other informs the worker."</p>
+  <p class="quote-attr">The philosophy behind Witan Studio</p>
+</div>
+
+<!-- WAITLIST -->
+<section class="waitlist-section" id="waitlist">
+  <p class="waitlist-eyebrow">Closed Beta</p>
+  <h2 class="waitlist-headline">Reserved for those who think before they publish.</h2>
+  <p class="waitlist-sub">Beta access is limited to boutique agencies and senior strategists. No commitment, no feedback forms — just a live session with a real brief.</p>
+
+  <div id="form-container">
+    <div class="waitlist-form">
+      <input class="waitlist-input" type="email" id="email-input" placeholder="your@agency.com" autocomplete="email">
+      <button class="waitlist-submit" onclick="handleSubmit()">Request Access</button>
+    </div>
+    <p class="waitlist-note">We'll be in touch personally. No automated sequences.</p>
+  </div>
+
+  <div class="waitlist-success" id="success-state">
+    <p>You're on the list. We'll reach out personally — usually within a few days.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">WITAN<span>.</span>STUDIO</span>
+  <span class="footer-note">© 2025 Witan Studio · witanstudio.ai · Closed Beta</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Animate critique progress bar
+  let p3 = 65;
+  setInterval(() => {
+    p3 = p3 >= 95 ? 45 : p3 + 1;
+    const bar = document.getElementById('p3');
+    if (bar) bar.style.width = p3 + '%';
+  }, 180);
+
+  // Waitlist form
+  function handleSubmit() {
+    const email = document.getElementById('email-input').value;
+    if (!email || !email.includes('@')) {
+      document.getElementById('email-input').focus();
+      return;
+    }
+    document.getElementById('form-container').style.display = 'none';
+    document.getElementById('success-state').style.display = 'block';
+  }
+
+  document.getElementById('email-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleSubmit();
+  });
+</script>
+</body>
+</html>
